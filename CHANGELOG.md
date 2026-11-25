@@ -1,3 +1,12 @@
+## 0.5.52（2026-11-25）
+
+### 加（本地视频文件也进判重账本）
+- `qq_send_video` 的 `path` 分支（发本地视频文件）以前按「本地不管」不记账，去重就漏掉了「下好再发文件」这种最常见的姿势。现在发完会 `bvidFromPath()` 找回 bvid 再记（哥哥 11-25 选甲）。
+- 认三种来源：①路径里带 BV（`video-work/bili-BV…/v.mp4`，或自己改的名字里带 BV）②同目录 `source.json`（下载时写的 sidecar）③sidecar 里存的是短链/普通链接 → 现场解一次。
+- `lib/video-look.js` 的 `download()` 现在每个工作目录写一份 `source.json`（`{kind,bvid,url,file}`）——短链下载的目录名是 `url-<base64>`，光看路径认不出是哪条。
+- 认不出来就打一行 `[sent] 视频没记账：本地文件认不出是哪条（…）`，不再静默。
+- 新增 `test/sent-local-20261125.test.mjs`（6 条），`npm test` **257 绿**。
+
 ## 0.5.51（2026-11-25）
 
 ### 加（记账留痕）
