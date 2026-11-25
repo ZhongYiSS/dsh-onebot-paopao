@@ -1,3 +1,13 @@
+## 0.5.49（2026-11-25）
+
+### 改（B站 挑视频，哥哥四条）
+- `bili_pick_video` 不再只回「抽到 N 条候选」：逐条列出**标题 / UP / 时长 / 播放 / 关键词**，返回值也带 `up`、`duration`、`durationText`、`play`、`kw` 这些结构化字段——以前这些数字只塞在 `note` 字符串里，模型要判断合不合口味得自己再请求一遍 B站 接口。
+- 话头（`lib/companion/adapters/bili.mjs`）每条候选后面加「· 来自「关键词」」，热门兜底标「来自「热门」」。
+- **修 bug：发出去的视频以前常常没记账。** 记账只靠桥里「正文里有没有 BV」的正则（`lib/bridge.js` 的 `noteBubbleSent`），传 `b23.tv` 短链或站外链接时正文根本没有 BV → `videos.json` 的 `sent` 一条不写，去重等于没做。现在 `qq_send_video` / `qq_send_card` 真发成功后用 `bvidOfLink()` 当场记账（它认 BV、b23 短链、普通链接），并顺手把标题写进 `bubble/video-titles.json`；桥里那条正则留作兜底。判重口径不变——**只按 bvid**（哥哥 11-25 定，不按时长/UP/标题）。
+
+### 修（看视频）
+- 九宫格一格都没看成、字幕和口播也没有时，`lookVideo` 现在**直接抛错**（以前照样返回「【看清】0/14」并当成「看过了」）。错误里出现 `MissingSessionID` / 401 / 403 时，提示会直接指到「设置 → QQ 通道 → 看视频 → 请求头」。本机实测 normal 7/7、deep 14/14，`MissingSessionID` 是 11-13 加 `videoVisionHeaders` 之前留下的旧账。
+
 ## 0.5.48（2026-11-19）
 
 ### 改（文档工具，不影响插件运行）
