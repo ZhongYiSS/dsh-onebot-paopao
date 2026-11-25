@@ -57,3 +57,15 @@ test('九宫格一格都没看成时抛错，并指路到请求头设置', () =>
     const cacheAt = src.indexOf('if (sawSomething) writeCache(')
     assert.ok(guardAt > 0 && cacheAt > guardAt, '抛错位置不对')
 })
+
+test('正文里的 B站 短链也记账，且异步失败不许冒泡', () => {
+    const app = read('lib/companion/app.mjs')
+    // 短链识别（b23.tv 与 bili2233.cn 两种）
+    assert.ok(app.includes('(?:b23\\.tv|bili2233\\.cn)'), '发送钩子里没认短链')
+    assert.ok(app.includes('void recordShortLinks('), '没去解短链')
+    assert.ok(app.includes('.catch((e) => log(\'短链记账失败'), '异步钩子没吞失败 —— 未处理的拒绝会让宿主退出')
+    assert.ok(app.includes('async function recordShortLinks('), '缺 recordShortLinks')
+    // 短链展开器本身也要认 bili2233.cn，否则解不出来
+    const link = read('lib/link-expand.js')
+    assert.ok(link.includes('(?:b23\\.tv|bili2233\\.cn)'), 'link-expand 只认 b23.tv')
+})
