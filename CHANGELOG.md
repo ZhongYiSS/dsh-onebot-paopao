@@ -1,3 +1,14 @@
+## 0.5.55（2026-11-29）
+
+### 加：正文只剩协议碎片时，自动让她重说一遍（哥哥选「甲」）
+- 背景：模型在超长上下文里退化，偶尔整条回复只吐工具协议收尾符（`</｜｜DSML｜｜ invoke>` 这类）。0.5.53 已经把标签剪掉不再发出去，但那一轮就等于白跑——哥哥那边看到的是「她没说话」。
+- 现在：`lib/outbound.js` 在正文被剪成空时判一次 `isProtocolJunkOnly(rawBody)`，命中就交给 `onJunkReply` 钩子，由 `lib/companion/retry-junk.mjs` 递一句「上一轮正文只剩协议碎片，用正常人话重说一遍」。
+- **`[HOLD]` 那套隐藏照旧**：`hasHold(raw)` 为真时分发端直接挡住；纯空白（这一轮就是不想说话）也不算碎片，不会触发重说。
+- 防死循环：同一会话两次重说至少隔 60 秒（`RETRY_COOLDOWN_MS`），每天最多 5 次（`RETRY_MAX_PER_DAY`）；超出只记 `debug` 日志，不打扰人。
+- 接线：`lib/index.js` 的 `onJunkReply` → `lib/bridge.js` 透传 → `lib/outbound.js` 的空正文分支；`lib/companion/app.mjs` 用共享的 `deliverer` 登记处理函数（干跑模式照样走 deliver）。
+- 测试：新增 `test/junk-retry-20261129.test.mjs`（6 条：碎片判定、正常文字夹标签不算、纯空白与 `[HOLD]` 不算、HTML 不误剪、冷却/上限/`[HOLD]` 闸、四处接线断言）。`npm test` 272 绿。
+- **要重启 DSH 才生效**（`lib/*.js` 是静态 import；点刷新只换界面）。
+
 ## 0.5.54（2026-11-29）
 
 ### 改（从源头少给协议标签递话头）
